@@ -673,7 +673,7 @@ export const useGeneratorStore = defineStore("generator", () => {
             seed:          seeds,
             cfg_scale:     getMultiSelect(multiSelect.value.guidance,  cfg_scale),
             eta:           getMultiSelect(multiSelect.value.eta,       eta),
-            shifted_timestep: getMultiSelect(multiSelect.value.shiftedTimestep, shifted_timestep),
+            shifted_timestep: shifted_timestep > 0 ? getMultiSelect(multiSelect.value.shiftedTimestep, shifted_timestep) : [],
             steps:         getMultiSelect(multiSelect.value.steps,     steps),
             clip_skip:     getMultiSelect(multiSelect.value.clipSkip,  clip_skip),
             sampler_name:  getMultiSelect(multiSelect.value.sampler,   sampler_name),
@@ -960,6 +960,7 @@ export const useGeneratorStore = defineStore("generator", () => {
                     send_as_refimg: image.params.send_as_refimg,
                     // flow_shift is sent nested under kcpp_extra_args.params (not a top-level field)
                     flow_shift: image.params.kcpp_extra_args?.params?.flow_shift,
+                    shifted_timestep: image.params.shifted_timestep,
                     lora_meta: "",
                 }
                 if (image.info && typeof image.info === 'string' && image.info.trim() !== '') {
@@ -1099,10 +1100,8 @@ export const useGeneratorStore = defineStore("generator", () => {
             params.value.flow_shift = data.flow_shift;
             multiSelect.value.flowShift.state = data.flow_shift > 0 ? "Enabled" : "Disabled";
         }
-        if (data.shifted_timestep || data.shifted_timestep === 0) {
-            params.value.shifted_timestep = data.shifted_timestep;
-            multiSelect.value.shiftedTimestep.state = data.shifted_timestep > 0 ? "Enabled" : "Disabled";
-        }
+        params.value.shifted_timestep = data.shifted_timestep ?? defaults.shifted_timestep;
+        multiSelect.value.shiftedTimestep.state = params.value.shifted_timestep > 0 ? "Enabled" : "Disabled";
         if (data.width)           params.value.width = validateParam("width", data.width, maxDimensions.value, defaults.width as number);
         if (data.height)          params.value.height = validateParam("height", data.height, maxDimensions.value, defaults.height as number);
         if (data.seed)            params.value.seed = data.seed;
