@@ -193,6 +193,7 @@ function downloadAvi() {
             <span>Steps: {{currentOutput?.steps || "Unknown"}} - </span>
             <span>CFG Scale: {{currentOutput?.cfg_scale || "Unknown"}} - </span>
             <span>ETA: {{currentOutput?.eta ?? "Unknown"}} - </span>
+            <span v-if="currentOutput?.shifted_timestep">Shifted Timestep: {{currentOutput.shifted_timestep}} - </span>
             <span>Clip Skip: {{currentOutput?.clip_skip ?? "Unknown"}} - </span>
             <span>Dimensions: {{currentOutput?.width || "???"}}x{{currentOutput?.height || "???"}} - </span>
             <span>Frames: {{currentOutput?.frames || "1"}}</span>

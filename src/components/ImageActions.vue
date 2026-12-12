@@ -91,6 +91,7 @@ async function copyLink(imageData: ImageData | OutputViewModel) {
         steps: row.steps,
         cfg_scale: row.cfg_scale,
         eta: row.eta,
+        shifted_timestep: row.shifted_timestep,
         sampler_name: row.sampler_name,
         model_name: row.modelName,
         seed: row.seed,
