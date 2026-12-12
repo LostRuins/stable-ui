@@ -34,6 +34,7 @@ export interface ImageData {
     send_as_refimg?: 1 | 0;
     eta?: number;
     flow_shift?: number;
+    shifted_timestep?: number;
     lora_meta?: string;
 }
 
@@ -73,6 +74,7 @@ export interface OutputViewModel {
     send_as_refimg?: 1 | 0;
     eta?: number;
     flow_shift?: number;
+    shifted_timestep?: number;
     lora_meta?: string;
     // Not declared on the ImageData interface, but rows carry it at
     // runtime (it is a Dexie index; importFromZip writes it and the

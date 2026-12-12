@@ -25,6 +25,7 @@ function getDefaultStore() {
         cfg_scale: 5,
         eta: 1.0,
         flow_shift: 0,
+        shifted_timestep: 0,
         clip_skip: 0,
         seed: -1,
         denoising_strength: 0.6,
@@ -108,6 +109,7 @@ interface IMultiSelect {
     clipSkip: IMultiSelectItem<number>;
     eta: IMultiSelectItem<number>;
     flowShift: IMultiSelectItem<number>;
+    shiftedTimestep: IMultiSelectItem<number>;
 }
 
 interface CarouselOutput {
@@ -188,6 +190,13 @@ export const useGeneratorStore = defineStore("generator", () => {
             allowedStates: ["Disabled", "Enabled"],
             selected: [params.value.flow_shift],
             mapToParam: el => el.flow_shift,
+        },
+        shiftedTimestep: {
+            name: "Shifted Timestep",
+            state: "Disabled",
+            allowedStates: ["Disabled", "Enabled"],
+            selected: [params.value.shifted_timestep],
+            mapToParam: el => el.shifted_timestep,
         },
     });
 
@@ -429,6 +438,8 @@ export const useGeneratorStore = defineStore("generator", () => {
     const maxEta = ref(1);
     const minFlowShift = ref(0);
     const maxFlowShift = ref(20);
+    const minShiftedTimestep = ref(0);
+    const maxShiftedTimestep = ref(1000);
     const minDenoise = ref(0);
     const maxDenoise = ref(1);
     const minClipSkip = ref(0);
@@ -642,7 +653,7 @@ export const useGeneratorStore = defineStore("generator", () => {
             };
         });
 
-        const { seed, cfg_scale, eta, steps, clip_skip, flow_shift, sampler_name, scheduler, n: batch_size,
+        const { seed, cfg_scale, eta, steps, clip_skip, flow_shift, shifted_timestep, sampler_name, scheduler, n: batch_size,
             ...currentParams } = params.value;
 
         // create list of seeds
@@ -662,6 +673,7 @@ export const useGeneratorStore = defineStore("generator", () => {
             seed:          seeds,
             cfg_scale:     getMultiSelect(multiSelect.value.guidance,  cfg_scale),
             eta:           getMultiSelect(multiSelect.value.eta,       eta),
+            shifted_timestep: getMultiSelect(multiSelect.value.shiftedTimestep, shifted_timestep),
             steps:         getMultiSelect(multiSelect.value.steps,     steps),
             clip_skip:     getMultiSelect(multiSelect.value.clipSkip,  clip_skip),
             sampler_name:  getMultiSelect(multiSelect.value.sampler,   sampler_name),
@@ -953,7 +965,7 @@ export const useGeneratorStore = defineStore("generator", () => {
                 if (image.info && typeof image.info === 'string' && image.info.trim() !== '') {
                     try {
                         const info = JSON.parse(image.info);
-                        const directFields = ['seed', 'steps', 'sampler_name', 'cfg_scale', 'eta', 'width', 'height', 'clip_skip', 'fps'];
+                        const directFields = ['seed', 'steps', 'sampler_name', 'cfg_scale', 'eta', 'shifted_timestep', 'width', 'height', 'clip_skip', 'fps'];
                         directFields.forEach(field => {
                             if (info[field] != undefined && info[field] != null) {
                                 params[field] = info[field];
@@ -1086,6 +1098,10 @@ export const useGeneratorStore = defineStore("generator", () => {
         if (data.flow_shift || data.flow_shift === 0) {
             params.value.flow_shift = data.flow_shift;
             multiSelect.value.flowShift.state = data.flow_shift > 0 ? "Enabled" : "Disabled";
+        }
+        if (data.shifted_timestep || data.shifted_timestep === 0) {
+            params.value.shifted_timestep = data.shifted_timestep;
+            multiSelect.value.shiftedTimestep.state = data.shifted_timestep > 0 ? "Enabled" : "Disabled";
         }
         if (data.width)           params.value.width = validateParam("width", data.width, maxDimensions.value, defaults.width as number);
         if (data.height)          params.value.height = validateParam("height", data.height, maxDimensions.value, defaults.height as number);
@@ -1516,6 +1532,8 @@ export const useGeneratorStore = defineStore("generator", () => {
         maxEta,
         minFlowShift,
         maxFlowShift,
+        minShiftedTimestep,
+        maxShiftedTimestep,
         clipSkipList,
         cfgList,
         queue,
